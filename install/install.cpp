@@ -772,26 +772,9 @@ InstallResult InstallPackage(Package* package, const std::string_view package_id
   return result;
 }
 
-bool verify_package(Package* package, RecoveryUI* ui) {
-  static constexpr const char* CERTIFICATE_ZIP_FILE = "/system/etc/security/otacerts.zip";
-  std::vector<Certificate> loaded_keys = LoadKeysFromZipfile(CERTIFICATE_ZIP_FILE);
-  if (loaded_keys.empty()) {
-    LOG(ERROR) << "Failed to load keys";
-    return false;
-  }
-  LOG(INFO) << loaded_keys.size() << " key(s) loaded from " << CERTIFICATE_ZIP_FILE;
-
-  // Verify package.
-  ui->Print("Verifying update package...\n");
-  auto t0 = std::chrono::system_clock::now();
-  int err = verify_file(package, loaded_keys);
-  std::chrono::duration<double> duration = std::chrono::system_clock::now() - t0;
-  ui->Print("Update package verification took %.1f s (result %d).\n", duration.count(), err);
-  if (err != VERIFY_SUCCESS) {
-    LOG(ERROR) << "Signature verification failed";
-    LOG(ERROR) << "error: " << kZipVerificationFailure;
-    return false;
-  }
+bool verify_package(Package* /*package*/, RecoveryUI* ui) {
+  // Signature verification is intentionally disabled for YugenProject recovery.
+  ui->Print("Package signature verification disabled.\n");
   return true;
 }
 
